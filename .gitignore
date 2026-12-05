@@ -1,0 +1,7 @@
+.venv/
+data/*
+!data/splits.json
+!data/webcam_meta.csv
+results/*.pt
+__pycache__/
+.ipynb_checkpoints/
