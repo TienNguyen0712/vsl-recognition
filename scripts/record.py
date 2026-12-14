@@ -65,13 +65,19 @@ def main():
     ap.add_argument("--seconds", type=float, default=3.0)
     ap.add_argument("--out", default="data/webcam/raw")
     ap.add_argument("--camera", type=int, default=0)
+    ap.add_argument("--words", nargs="+", help="chỉ quay các từ này, viết dạng không dấu, vd: nho truong-hoc")
     a = ap.parse_args()
 
     assert len({slug(w) for w in WORDS}) == len(WORDS), "hai từ trùng tên file"
+    unknown = set(a.words or []) - {slug(w) for w in WORDS}
+    if unknown:
+        raise SystemExit(f"Không có từ này trong WORDS: {unknown}")
     out_dir = Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     path_of = lambda w, k: out_dir / f"{a.person}_{slug(w)}_{k}.mp4"
-    todo = [(w, k) for w in WORDS for k in range(1, a.takes + 1) if not path_of(w, k).exists()]
+    # todo = [(w, k) for w in WORDS for k in range(1, a.takes + 1) if not path_of(w, k).exists()]
+    todo = [(w, k) for w in WORDS if not a.words or slug(w) in a.words
+            for k in range(1, a.takes + 1) if not path_of(w, k).exists()]
     print(f"Còn {len(todo)} clip cần quay cho '{a.person}'")
 
     cap = cv2.VideoCapture(a.camera)
